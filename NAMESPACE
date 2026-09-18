@@ -16,7 +16,11 @@ import(lubridate)
 import(patchwork)
 import(timetk)
 import(treemap)
-importFrom(stats,aggregate)
-importFrom(stats,na.omit)
-importFrom(utils,read.csv)
-importFrom(utils,write.table)
+importFrom(stats,
+  aggregate,
+  na.omit
+)
+importFrom(utils,
+  read.csv,
+  write.table
+)
