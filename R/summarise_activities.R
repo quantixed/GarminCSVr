@@ -35,7 +35,7 @@ summarise_activities <- function(activity = "Running",
   df <- load_garmin_data(activity = activity, datadir = datadir)
 
   # visualise progress during the goal, towards an optional target
-  checked <- preprocess_garmin_data(df, from = from, to = to, km = target)
+  checked <- preprocess_garmin_data(df = df, from = from, to = to, km = target)
   from <- checked$from
   to <- checked$to
   target <- checked$km
@@ -43,7 +43,8 @@ summarise_activities <- function(activity = "Running",
                " activities from ", from, " to ", to, ". With a target of ",
                target, " km\n"))
   if(progress) {
-    progress_to_target(activity = activity, df, from = from, to = to, km = target)
+    progress_to_target(activity = activity, df = df,
+                       from = from, to = to, km = target)
   }
 
   # TSS score
@@ -53,11 +54,11 @@ summarise_activities <- function(activity = "Running",
 
   # distance map
   if(tree) {
-    distanceTreemap(df, from = from, to = to)
+    distance_treemap(df, from = from, to = to)
   }
 
   # calendar view
   if(calendar) {
-    calendarView(df, from = from, to = to)
+    calendar_view(df, from = from, to = to)
   }
 }

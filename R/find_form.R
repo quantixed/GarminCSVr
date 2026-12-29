@@ -1,6 +1,6 @@
 #' Function to find and plot Form (CTL, ATL, TSS)
 #'
-#' @param df_all data frame with all Garmin activity data
+#' @param df data frame with all Garmin activity data
 #' @param from character string of form "YYYY-MM-DD"
 #' @param to character string of form "YYYY-MM-DD"
 #'
@@ -9,7 +9,7 @@
 #' @returns saves plot to Output/Plots folder
 #' @export
 
-find_form <- function(df_all, from, to) {
+find_form <- function(df, from, to) {
   CTL <- ATL <- TSS <- NULL
   xstart <- xend <- ystart <- yend <- NULL
 
@@ -24,7 +24,7 @@ find_form <- function(df_all, from, to) {
   from <- format(from_date, "%Y-%m-%d")
 
   #  and calculate load for each activity
-  mydata <- get_data_subset(df_all, from, to)
+  mydata <- get_data_subset(df, from, to)
   # add a column that contains the load of each activity
   # one way to calculate load is to
   # multiply time in hours by avg HR and add 2.5 times avg HR

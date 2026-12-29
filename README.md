@@ -16,7 +16,7 @@ You can install the development version of GarminCSVr from
 
 ``` r
 # install.packages("devtools")
-devtools::install_github("quantixed/GarminCSVr")
+pak::pak("quantixed/GarminCSVr")
 ```
 
 ## Usage
@@ -32,7 +32,7 @@ then run the following code to summarize your activities for the year
 ``` r
 library(GarminCSVr)
 ## basic example code
-summarise_activities(from = "2023-01-01", to = "2023-12-31", annual = 1500)
+summarise_activities(from = "2023-01-01", to = "2023-12-31", target = 1500)
 ```
 
 This will generate several plots including progress towards your target,
@@ -114,5 +114,8 @@ run the analysis and will handle duplicates automatically.
 
 If you’d like to analyse Cycling or other activity types, you can
 specify the activity type in the function calls, e.g.,
-`activity = "Cycling"`. It should work but has not been tested
-thoroughly.
+`activity = "Cycling"`. It should work, but has not been tested
+thoroughly. By default, the activity is set to “Running”, which will
+include all runs, including treadmill runs, track running etc. If you
+want to filter for a specific activity type, you can set `exact = TRUE`
+in the function calls.

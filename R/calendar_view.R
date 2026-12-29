@@ -15,7 +15,7 @@
 #'
 #' @return ggplot object
 #'
-calendarHeatmap <- function(dates,
+calendar_heatmap <- function(dates,
                             values,
                             title = "",
                             subtitle = "",
@@ -292,7 +292,7 @@ calendarHeatmap <- function(dates,
 #'
 #' Creates calendar heatmaps for number of runs and distance per day
 #'
-#' @param df_all Data frame with all activity data
+#' @param df Data frame with all activity data
 #' @param from Start date in "YYYY-MM-DD" format
 #' @param to End date in "YYYY-MM-DD" format
 #'
@@ -305,11 +305,11 @@ calendarHeatmap <- function(dates,
 #'
 #' @return Saves calendar heatmaps as single PNG file
 #'
-calendarView <- function(df_all, from, to) {
+calendar_view <- function(df, from, to) {
   Date <- Distance <- NULL
 
   # get data subset for the period
-  df_day <- get_data_subset(df_all, from, to)
+  df_day <- get_data_subset(df, from, to)
   # plot the data
   df_day$Date <- as.Date(df_day$Date)
   df_day <- df_day %>%
@@ -321,10 +321,10 @@ calendarView <- function(df_all, from, to) {
     )
   # from string is a date like "2018-01-01" so get year from it with substr
   yr <- substr(from, 1, 4)
-  p1 <- calendarHeatmap(df_day$Date, df_day$n,
+  p1 <- calendar_heatmap(df_day$Date, df_day$n,
                         title = paste("Running", yr), subtitle = "Runs per day"
   )
-  p2 <- calendarHeatmap(df_day$Date, df_day$Distance,
+  p2 <- calendar_heatmap(df_day$Date, df_day$Distance,
                         title = "", subtitle = "km per day"
   )
   # compile plots with patchwork

@@ -1,7 +1,7 @@
 #' Document progress towards target of Garmin activity data
 #'
 #' @param activity Type of activity (e.g., "Running") - only used for printing
-#' @param df_all data frame with all Garmin activity data
+#' @param df data frame with all Garmin activity data
 #' @param from character string of form "YYYY-MM-DD"
 #' @param to character string of form "YYYY-MM-DD"
 #' @param km numeric target distance in km for the period from from to to
@@ -11,17 +11,17 @@
 #' @returns saves processed data and plots to Output folder
 #' @export
 
-progress_to_target <- function(activity = "Running", df_all = NULL,
+progress_to_target <- function(activity = "Running", df = NULL,
                          from = "", to = "", km = NULL) {
 
   Activity.Type <- Title <- Distance <- Time <- NULL
   Cumulative.Distance <- Difference <- Week <- Total.Distance <- Avg.HR <- NULL
 
   # data in the window (sorted by date) with cumulative distance
-  df_all <- get_data_subset(df_all, from, to)
+  df <- get_data_subset(df, from, to)
 
   # get weekly summary data frame (used for plotting later)
-  weekly_summary_df <- weekly_summary(df_all, from, to)
+  weekly_summary_df <- weekly_summary(df, from, to)
 
   # add monthly summary here?
 
@@ -31,8 +31,8 @@ progress_to_target <- function(activity = "Running", df_all = NULL,
   # wrangle data frames to have matching date columns and then merge,
   # then find difference between the cumulative distance and the target
   df_temp <- data.frame(
-    Date = as.Date(df_all$Date),
-    Cumulative.Distance = df_all$Cumulative.Distance
+    Date = as.Date(df$Date),
+    Cumulative.Distance = df$Cumulative.Distance
   )
   # add today as final row if we are within the window
   if (as.Date(to) >= Sys.Date()) {
@@ -56,8 +56,8 @@ progress_to_target <- function(activity = "Running", df_all = NULL,
     Distance = -(km / nrow(df_target))
   )
   df_credit <- data.frame(
-    Date = df_all$Date,
-    Distance = df_all$Distance
+    Date = df$Date,
+    Distance = df$Distance
   )
   df_balance <- rbind(df_debit, df_credit)
   df_balance <- df_balance[order(as.numeric(df_balance$Date)), ]
@@ -67,7 +67,7 @@ progress_to_target <- function(activity = "Running", df_all = NULL,
   df_balance$Date <- as.Date(df_balance$Date, format = "%Y-%m-%d %H:%M:%S")
 
   # plot out cumulative distance over time compared to target
-  p1 <- ggplot(data = df_all, aes(x = Date, y = Cumulative.Distance)) +
+  p1 <- ggplot(data = df, aes(x = Date, y = Cumulative.Distance)) +
     geom_line(colour = "#cb2027", linewidth = 1) +
     geom_line(data = df_target, linetype = 2) +
     geom_abline(slope = 0, intercept = km, linetype = 3, colour = "grey") +
@@ -119,7 +119,7 @@ progress_to_target <- function(activity = "Running", df_all = NULL,
 
   # report distances
   cat(paste0("Last ", activity, " activity on: ",
-             toString(df_all[nrow(df_all), 2]),
+             toString(df[nrow(df), 2]),
              ". Today is ", toString(Sys.Date()), "\n"))
   cat(paste0("Total ", activity,
              " distance between ", from, " and ", to, " is ",
@@ -139,7 +139,7 @@ progress_to_target <- function(activity = "Running", df_all = NULL,
     cat("You did it!\n")
   }
   cat(paste0("In this period you have run ",
-             sum(floor(df_all$Distance / 21)), " half-marathons.\n"))
+             sum(floor(df$Distance / 21)), " half-marathons.\n"))
 }
 
 
