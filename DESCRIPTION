@@ -1,6 +1,6 @@
 Package: GarminCSVr
 Title: Analysis of Garmin Connect running data
-Version: 0.1.0
+Version: 0.1.1
 Authors@R:
     person(given = "Stephen J",
            family = "Royle",

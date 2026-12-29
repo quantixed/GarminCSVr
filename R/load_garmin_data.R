@@ -97,6 +97,11 @@ load_garmin_data <- function(activity = "Running",
     # track running is in metres not km, so convert to km if Distance is > 99
     df_all$Distance <- ifelse(df_all$Distance > 99,
                               df_all$Distance / 1000, df_all$Distance)
+
+    # set correct data type for other columns
+    if(!minimal) {
+      df_all <- correct_garmin_columns(df_all)
+    }
   })
 
   # finally filter by activity type
@@ -111,6 +116,119 @@ load_garmin_data <- function(activity = "Running",
   df <- df[order(df$Date), ]
   # wipe the row numbers
   rownames(df) <- NULL
+
+  return(df)
+}
+
+#' Correct Garmin data frame columns
+#'
+#' Ensure that all columns have the correct data type.
+#' This function is called by load_garmin_data() if minimal = FALSE.
+#'
+#' @param df The data frame to correct
+#'
+#' @return The corrected data frame
+#' @export
+
+correct_garmin_columns <- function(df) {
+  # Activity.Type, Date, Title, Distance, Avg.HR have already been dealt with
+  # in load_garmin_data()
+
+  # if favorite column is present, convert to logical
+  if("Favorite" %in% names(df)) {
+    df$Favorite <- as.logical(toupper(df$Favorite))
+  }
+
+  numeric_cols <- c("Calories",
+                    "Time",
+                    "Avg.HR",
+                    "Max.HR",
+                    "Aerobic.TE",
+                    "Avg.Run.Cadence",
+                    "Max.Run.Cadence",
+                    "Avg.Pace",
+                    "Best.Pace",
+                    "Total.Ascent",
+                    "Total.Descent",
+                    "Avg.Stride.Length",
+                    "Avg.Vertical.Ratio",
+                    "Avg.Vertical.Oscillation",
+                    "Avg.Ground.Contact.Time",
+                    "Avg.Run.Cadence.1",
+                    "Max.Run.Cadence.1",
+                    "Training.Stress.Score.",
+                    "Avg.Power",
+                    "Max.Power",
+                    "Grit",
+                    "Flow",
+                    "Avg..Swolf",
+                    "Avg.Stroke.Rate",
+                    "Total.Reps",
+                    "Dive.Time",
+                    "Min.Temp",
+                    "Surface.Interval",
+                    "Decompression",
+                    "Best.Lap.Time",
+                    "Number.of.Laps",
+                    "Max.Temp",
+                    "Moving.Time",
+                    "Elapsed.Time",
+                    "Min.Elevation",
+                    "Max.Elevation",
+                    "Avg.GCT.Balance",
+                    "Avg.GAP",
+                    "Normalized.Power...NP..",
+                    "Steps",
+                    "Avg.Resp",
+                    "Min.Resp",
+                    "Max.Resp",
+                    "Body.Battery.Drain")
+  time_cols <- c("Time",
+                 "Avg.Pace",
+                 "Best.Pace",
+                 "Dive.Time",
+                 "Best.Lap.Time",
+                 "Moving.Time",
+                 "Elapsed.Time",
+                 "Avg.GAP")
+  numeric_cols <- setdiff(numeric_cols, time_cols)
+  comma_cols <- c("Calories", "Steps")
+
+  # commas in numeric columns (e.g., "1,234.56") will cause problems, so remove commas
+  for(col in comma_cols) {
+    if(col %in% names(df)) {
+      df[[col]] <- gsub(",", "", df[[col]])
+    }
+  }
+
+  # set numeric columns to numeric type
+  # suppress warnings for NAs introduced by coercion
+  suppressWarnings({
+    for(col in numeric_cols) {
+      if(col %in% names(df)) {
+        df[[col]] <- as.numeric(df[[col]])
+      }
+    }
+  })
+
+  # time columns are either in MM:SS or HH:MM:SS format
+  for(col in time_cols) {
+    if(col %in% names(df)) {
+      df[[col]] <- sapply(df[[col]], function(x) {
+        if(is.na(x)) return(NA)
+        parts <- unlist(strsplit(as.character(x), ":"))
+        if(length(parts) == 2) {
+          # MM:SS format
+          as.numeric(parts[1]) * 60 + as.numeric(parts[2])
+        } else if(length(parts) == 3) {
+          # HH:MM:SS format
+          as.numeric(parts[1]) * 3600 + as.numeric(parts[2]) * 60 + as.numeric(parts[3])
+        } else {
+          NA
+        }
+      })
+    }
+  }
 
   return(df)
 }

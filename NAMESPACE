@@ -3,6 +3,7 @@
 export(calculateTL)
 export(calendar_view)
 export(compare_years)
+export(correct_garmin_columns)
 export(distance_treemap)
 export(find_form)
 export(get_data_subset)

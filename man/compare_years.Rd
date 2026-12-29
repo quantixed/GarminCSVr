@@ -9,7 +9,10 @@ compare_years(
   datadir = "Data",
   from = "",
   to = "",
-  minimal = FALSE
+  minimal = FALSE,
+  pace = c("03:00", "06:30"),
+  hr = c(120, 180),
+  stride = c(0.5, 1.6)
 )
 }
 \arguments{
@@ -17,11 +20,22 @@ compare_years(
 
 \item{datadir}{character string of folder name where CSV files are stored}
 
-\item{from}{optional character string in "YYYY-MM-DD" format to filter start date}
+\item{from}{optional character string in "YYYY-MM-DD" format to filter start
+date}
 
 \item{to}{optional character string in "YYYY-MM-DD" format to filter end date}
 
-\item{minimal}{logical indicating whether to load minimal columns (default FALSE)}
+\item{minimal}{logical indicating whether to load minimal columns (default
+FALSE)}
+
+\item{pace}{character vector of length 2 in "MM:SS" format for the x-axis
+limits}
+
+\item{hr}{character vector of length 2 for the y-axis limits of the heart
+rate plot}
+
+\item{stride}{character vector of length 2 for the y-axis limits of the
+stride length plot}
 }
 \value{
 ggplots comparing years

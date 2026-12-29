@@ -2,9 +2,17 @@
 #'
 #' @param activity character string of activity type to use as a filter
 #' @param datadir character string of folder name where CSV files are stored
-#' @param from optional character string in "YYYY-MM-DD" format to filter start date
+#' @param from optional character string in "YYYY-MM-DD" format to filter start
+#'   date
 #' @param to optional character string in "YYYY-MM-DD" format to filter end date
-#' @param minimal logical indicating whether to load minimal columns (default FALSE)
+#' @param minimal logical indicating whether to load minimal columns (default
+#'   FALSE)
+#' @param pace character vector of length 2 in "MM:SS" format for the x-axis
+#'   limits
+#' @param hr character vector of length 2 for the y-axis limits of the heart
+#'   rate plot
+#' @param stride character vector of length 2 for the y-axis limits of the
+#'   stride length plot
 #'
 #' @returns ggplots comparing years
 #' @export
@@ -14,8 +22,11 @@
 
 compare_years <- function(activity = "Running", datadir = "Data",
                           from = "", to = "",
-                          minimal = FALSE) {
-  Distance <- doy <- Avg.Pace <- Avg.HR <- Year <- NULL
+                          minimal = FALSE,
+                          pace = c("03:00", "06:30"),
+                          hr = c(120, 180),
+                          stride = c(0.5, 1.6)) {
+  Distance <- doy <- Avg.Pace <- Avg.HR <- Year <- Avg.Stride.Length <- NULL
   df_all <- load_garmin_data(activity = activity, datadir = datadir,
                              minimal = minimal)
   if(from != "") {
@@ -72,7 +83,8 @@ compare_years <- function(activity = "Running", datadir = "Data",
     message("Minimal data loaded, skipping Avg.Pace vs Avg.HR plot.")
     return(invisible(NULL))
   }
-  df_all$Avg.Pace <- as.POSIXct(strptime(df_all$Avg.Pace, format = "%M:%S"))
+  # Avg.Pace is in numeric seconds per km. Convert to POSIXct for plotting
+  df_all$Avg.Pace <- as.POSIXct(strptime(sprintf("%02d:%02d", df_all$Avg.Pace %/% 60, df_all$Avg.Pace %% 60), format = "%M:%S"))
   df_all$ShortLong <- as.factor(ifelse(df_all$Distance > 10, "Long", "Short"))
   # remove any rows with missing Avg.Pace or Avg.HR
   df_all <- df_all[!is.na(df_all$Avg.Pace) & !is.na(df_all$Avg.HR), ]
@@ -80,21 +92,44 @@ compare_years <- function(activity = "Running", datadir = "Data",
   if(nrow(df_all) == 0) {
     stop("No data available for plotting Avg.Pace vs Avg.HR after filtering.")
   }
-  # time limits for x-axis
-  timelimits <- as.POSIXct(strptime(c("03:30","06:30"), format = "%M:%S"))
+  # time limits for x-axis is 3:30 to 6:30 min/km
+  timelimits <- as.POSIXct(strptime(pace, format = "%M:%S"))
 
   p3 <- ggplot(df_all, aes(x = Avg.Pace, y = Avg.HR)) +
     geom_point(alpha = 0.25, shape = 16) +
     facet_grid(ShortLong ~ Year) +
     scale_x_datetime(limits = timelimits, date_breaks = "1 min",
                      date_labels = "%M:%S") +
-    scale_y_continuous(limits = c(120, 180)) +
+    scale_y_continuous(limits = hr) +
     labs(x = "Average Pace",
          y = "Average Heart Rate") +
     theme_bw()
   print(p3)
 
   # save plot
+  # scale the width based on the number of years in the data
+  num_years <- length(unique(df_all$Year))
   ggsave(filename = "Output/Plots/Avg_Pace_vs_Avg_HR.png",
-         plot = p3, width = 10, height = 8)
+         plot = p3, width = 1 + (num_years * 1.8) , height = 6)
+
+  # remove any rows with missing Avg.Stride.Length
+  df_all <- df_all[!is.na(df_all$Avg.Stride.Length), ]
+  # check if we have any rows
+  if(nrow(df_all) == 0) {
+    stop("No data available for plotting Avg.Pace vs Avg.Stride.Length after filtering.")
+  }
+
+  p4 <- ggplot(df_all, aes(x = Avg.Pace, y = Avg.Stride.Length)) +
+    geom_point(alpha = 0.25, shape = 16) +
+    facet_grid(ShortLong ~ Year) +
+    scale_x_datetime(limits = timelimits, date_breaks = "1 min",
+                     date_labels = "%M:%S") +
+    scale_y_continuous(limits = stride) +
+    labs(x = "Average Pace",
+         y = "Average Stride Length") +
+    theme_bw()
+  print(p4)
+
+  ggsave(filename = "Output/Plots/Avg_Pace_vs_Avg_Stride_Length.png",
+         plot = p4, width = 1 + (num_years * 1.8) , height = 6)
 }
